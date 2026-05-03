@@ -1,0 +1,70 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: notification-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/finflow_notification
+    username: postgres
+    password: root
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  # ── Kafka Consumer ──────────────────────────────────────────────────────────
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: notification-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.suraj.banking.*"
+        spring.json.value.default.type: com.suraj.banking.*
+
+#  # ── Mail (use a real SMTP or leave as mock — notifications logged either way)
+#  mail:
+#    host: smtp.gmail.com
+#    port: 587
+#    username: your-email@gmail.com      # replace with real email or leave for mock mode
+#    password: your-app-password         # replace with real app password or leave for mock mode
+#    properties:
+#      mail:
+#        smtp:
+#          auth: true
+#          starttls:
+#            enable: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# ── Notification config ─────────────────────────────────────────────────────
+notification:
+  mail:
+    # Set to false to skip real email sending and just log — useful for development
+    enabled: false
+    from: noreply@finflow.com
+
+kafka:
+  topic:
+    transaction-completed: transaction.completed
+    transaction-failed: transaction.failed
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
